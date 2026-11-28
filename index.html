@@ -1,1 +1,906 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultra Bliss | Men's Fashion</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#c6a15b;--dark:#111;--cream:#f7f3eb}
+body{font-family:Arial,sans-serif;background:var(--cream);color:var(--dark)}
+header{background:#111;color:white;padding:18px 15px;text-align:center;border-bottom:3px solid var(--gold)}
+.logo{color:var(--gold);font-size:30px;font-weight:900;letter-spacing:4px}
+.tagline{font-size:11px;letter-spacing:3px;margin-top:7px}
+.company{color:#ddd;font-size:10px;margin-top:6px;letter-spacing:2px}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:13px 8px;background:#222}
+nav button{background:transparent;color:white;border:1px solid var(--gold);padding:9px 13px;border-radius:3px;cursor:pointer}
+.hero{min-height:240px;background:linear-gradient(120deg,#171717,#403522);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 15px}
+.hero h1{font-size:32px;color:var(--gold);letter-spacing:3px}
+.hero p{margin-top:12px;font-size:14px}
+.section{padding:25px 15px;max-width:1100px;margin:auto}
+.section h2{text-align:center;margin-bottom:20px;color:#9b793e;letter-spacing:2px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px}
+.product-card{background:white;border:1px solid #e5dfd2;border-radius:7px;overflow:hidden;padding-bottom:14px}
+.product-card img{width:100%;height:180px;object-fit:cover;background:#eee}
+.product-card h3{font-size:15px;margin:10px}
+.product-card p{margin:8px 10px;font-weight:bold;color:#9b793e}
+.product-card select,.product-card input{margin:5px 10px;width:calc(100% - 20px);padding:8px;border:1px solid #ddd;border-radius:4px}
+button.primary,.product-card button{background:#b38b48;color:white;border:0;padding:10px 14px;border-radius:4px;cursor:pointer}
+.product-card button{width:calc(100% - 20px);margin:5px 10px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.panel{background:white;padding:18px;margin:15px auto;max-width:700px;border-radius:7px;border:1px solid #e5dfd2}
+.panel input,.panel select,.panel textarea{display:block;width:100%;padding:11px;margin:9px 0;border:1px solid #ddd;border-radius:4px}
+.panel button{margin:5px 4px 5px 0}
+.hidden{display:none!important}
+.cart-item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #ddd}
+.admin-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:15px}
+.admin-tabs button{background:#222;color:white;border:1px solid var(--gold);padding:9px}
+footer{background:#111;color:white;text-align:center;padding:25px 12px;margin-top:30px;font-size:13px}
+footer strong{color:var(--gold)}
+.small{font-size:12px;color:#666}
+#qrcode{margin:15px auto;display:flex;justify-content:center}
+.status{padding:10px;margin:10px 0;border-radius:4px;background:#eee}
+@media(max-width:480px){.logo{font-size:25px}.hero h1{font-size:26px}.section{padding:20px 10px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">ULTRA BLISS</div>
+<div class="tagline">GIFT OF GIVING GIFTS</div>
+<div class="company">CONSULTANTS (PVT) LTD</div>
+</header>
+
+<nav>
+<button onclick="showSection('shop')">Home / Shop</button>
+<button onclick="showSection('cart')">My Cart (<span id="cartCount">0</span>)</button>
+<button onclick="showSection('register')">Register</button>
+<button onclick="showSection('adminLogin')">Administrator</button>
+</nav>
+
+<section class="hero">
+<h1>STYLE. CLASS. CONFIDENCE.</h1>
+<p>Discover your style with Ultra Bliss Men's Fashion.</p>
+<p>Premium fashion. Exceptional presentation.</p>
+</section>
+
+<main>
+
+<section id="shop" class="section">
+<h2>OUR COLLECTION</h2>
+<p style="text-align:center;margin-bottom:20px">Explore our latest men's fashion collection.</p>
+<div id="productList" class="products">
+<p>Loading products...</p>
+</div>
+</section>
+
+<section id="cart" class="section hidden">
+<h2>YOUR SHOPPING CART</h2>
+<div class="panel">
+<div id="cartItems">Your cart is empty.</div>
+<h3 id="cartTotal" style="margin:15px 0">Total: $0.00</h3>
+<button class="primary" onclick="checkoutWhatsApp()">Order on WhatsApp</button>
+<button class="primary" onclick="clearCart()">Clear Cart</button>
+</div>
+</section>
+
+<section id="register" class="section hidden">
+<h2>CUSTOMER REGISTRATION</h2>
+<div class="panel">
+<p class="small">Create your Ultra Bliss customer account.</p>
+<input id="customerName" placeholder="Full name">
+<input id="customerPhone" type="tel" placeholder="Phone number">
+<input id="customerEmail" type="email" placeholder="Email address (optional)">
+<button class="primary" onclick="registerCustomer()">Register</button>
+<p id="registerMessage"></p>
+</div>
+</section>
+
+<section id="adminLogin" class="section hidden">
+<h2>ADMINISTRATOR LOGIN</h2>
+<div class="panel">
+<input id="adminEmail" type="email" placeholder="Administrator email">
+<input id="adminPassword" type="password" placeholder="Password">
+<button class="primary" onclick="adminLogin()">Login</button>
+<p id="loginMessage"></p>
+</div>
+</section>
+
+<section id="adminDashboard" class="section hidden">
+<h2>ULTRA BLISS ADMIN DASHBOARD</h2>
+<div class="panel">
+<p>Welcome to your administration dashboard.</p>
+
+<div class="admin-tabs">
+<button onclick="showAdminTab('addProduct')">Add Products</button>
+<button onclick="showAdminTab('manageProducts')">Manage Products</button>
+<button onclick="showAdminTab('customers')">Customers</button>
+<button onclick="showAdminTab('customerQR')">Customer QR Code</button>
+</div>
+
+<div id="addProduct">
+<h3>Add New Product</h3>
+<input id="productName" placeholder="Product name">
+<input id="productPrice" type="number" min="0" step="0.01" placeholder="Price in USD">
+<input id="productStock" type="number" min="0" placeholder="Stock quantity">
+<input id="productSizes" placeholder="Sizes e.g. S, M, L, XL">
+<label for="productImage">Choose product photograph from gallery:</label>
+<input id="productImage" type="file" accept="image/*">
+<button class="primary" onclick="addProduct()">Save Product Online</button>
+<p id="productMessage" class="status"></p>
+</div>
+
+<div id="manageProducts" class="hidden">
+<h3>Manage Products</h3>
+<div id="adminProductList"></div>
+</div>
+
+<div id="customers" class="hidden">
+<h3>Customer Management</h3>
+<input id="manualCustomerName" placeholder="Customer full name">
+<input id="manualCustomerPhone" type="tel" placeholder="Customer phone number">
+<input id="manualCustomerEmail" type="email" placeholder="Customer email (optional)">
+<button class="primary" onclick="addCustomerManually()">Add Customer</button>
+<button class="primary" onclick="pickPhoneContact()">Select From Phone Contacts</button>
+<input id="customerSearch" placeholder="Search customers" oninput="loadCustomers()">
+<div id="customerList"></div>
+<p class="small">Contact selection depends on browser support. You can also enter customers manually.</p>
+</div>
+
+<div id="customerQR" class="hidden">
+<h3>Customer Registration QR Code</h3>
+<p>Let new customers scan this code to open the registration page.</p>
+<div id="qrcode"></div>
+<button class="primary" onclick="copyJoinLink()">Copy Registration Link</button>
+<p id="joinLinkText" class="small"></p>
+</div>
+
+<button class="primary" onclick="adminLogout()">Logout</button>
+</div>
+</section>
+
+</main>
+
+<footer>
+<strong>ULTRA BLISS</strong>
+<p>GIFT OF GIVING GIFTS</p>
+<p>CONSULTANTS (PVT) LTD</p>
+<p>WhatsApp: +263 718 078 234</p>
+<p class="small">© 2026 Ultra Bliss. All rights reserved.</p>
+</footer>
+
+<script>
+const SUPABASE_URL="https://kbpnrshkydhbgzpmvfwg.supabase.co";
+const SUPABASE_KEY="sb_publishable_l8lH5APB3xTBNdNlMJGBhw_cqVU5tce";
+const ADMIN_UID="a1d300ed-9501-4f64-be2f-6caa7fb1a9da";
+const WHATSAPP_NUMBER="263718078234";
+const BUCKET="ultra-bliss-products";
+
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let cart=[];
+let products=[];
+let currentAdmin=null;
+
+function showSection(id){
+document.querySelectorAll("main > section").forEach(section=>section.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+window.scrollTo(0,0);
+}
+
+function showAdminTab(id){
+["addProduct","manageProducts","customers","customerQR"].forEach(tab=>document.getElementById(tab).classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="manageProducts")loadAdminProducts();
+if(id==="customers")loadCustomers();
+if(id==="customerQR")generateQR();
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+
+// ONLINE PRODUCT DATABASE
+
+async function loadProducts(){
+const container=document.getElementById("productList");
+container.innerHTML="<p>Loading products...</p>";
+
+try{
+const {data,error}=await supabaseClient
+.from("products")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+products=data||[];
+
+if(!products.length){
+container.innerHTML="<p>No products have been added yet. Please check again soon.</p>";
+return;
+}
+
+container.innerHTML=products.map(product=>{
+const image=product.image_url||"";
+const sizes=String(product.sizes||"One Size").split(",");
+
+return `
+<div class="product-card">
+<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}">
+<h3>${escapeHTML(product.name)}</h3>
+<p>$${Number(product.price).toFixed(2)}</p>
+<p class="small">Available stock: ${Number(product.stock)}</p>
+<select id="size-${product.id}">
+${sizes.map(size=>`<option value="${escapeHTML(size.trim())}">${escapeHTML(size.trim())}</option>`).join("")}
+</select>
+<input id="quantity-${product.id}" type="number" min="1" max="${Number(product.stock)}" value="1">
+<button onclick="addToCart('${product.id}')" ${Number(product.stock)<=0?"disabled":""}>
+${Number(product.stock)<=0?"Out of Stock":"Add to Cart"}
+</button>
+</div>`;
+}).join("");
+
+}catch(error){
+console.error(error);
+container.innerHTML="<p>Unable to load online products: "+escapeHTML(error.message)+"</p>";
+}
+}
+
+// IMAGE COMPRESSION AND UPLOAD
+
+function compressImage(file){
+return new Promise((resolve,reject)=>{
+const reader=new FileReader();
+
+reader.onload=event=>{
+const image=new Image();
+
+image.onload=()=>{
+const canvas=document.createElement("canvas");
+const maxWidth=1000;
+let width=image.width;
+let height=image.height;
+
+if(width>maxWidth){
+height=height*(maxWidth/width);
+width=maxWidth;
+}
+
+canvas.width=width;
+canvas.height=height;
+canvas.getContext("2d").drawImage(image,0,0,width,height);
+canvas.toBlob(blob=>{
+if(blob)resolve(blob);
+else reject(new Error("Image compression failed."));
+},"image/jpeg",0.78);
+};
+
+image.onerror=()=>reject(new Error("Could not read the photograph."));
+image.src=event.target.result;
+};
+
+reader.onerror=()=>reject(new Error("Could not open the photograph."));
+reader.readAsDataURL(file);
+});
+}
+
+async function uploadProductImage(blob){
+const fileName=crypto.randomUUID()+".jpg";
+
+const {error}=await supabaseClient.storage
+.from(BUCKET)
+.upload(fileName,blob,{
+contentType:"image/jpeg",
+upsert:false
+});
+
+if(error)throw error;
+
+const {data}=supabaseClient.storage
+.from(BUCKET)
+.getPublicUrl(fileName);
+
+return {url:data.publicUrl,path:fileName};
+}
+
+// ADD PRODUCT ONLINE
+
+async function addProduct(){
+if(!currentAdmin){
+alert("Please log in as administrator first.");
+return;
+}
+
+const name=document.getElementById("productName").value.trim();
+const price=Number(document.getElementById("productPrice").value);
+const stock=Number(document.getElementById("productStock").value);
+const sizes=document.getElementById("productSizes").value.trim();
+const file=document.getElementById("productImage").files[0];
+const message=document.getElementById("productMessage");
+
+if(!name||!Number.isFinite(price)||price<=0||
+!Number.isInteger(stock)||stock<0||!file){
+message.textContent="Please complete all product details and choose a photograph.";
+return;
+}
+
+let uploadedPath=null;
+
+try{
+message.textContent="Uploading photograph to online storage...";
+
+const blob=await compressImage(file);
+const uploaded=await uploadProductImage(blob);
+uploadedPath=uploaded.path;
+
+message.textContent="Saving product to online database...";
+
+const {error}=await supabaseClient
+.from("products")
+.insert([{
+name,
+price,
+stock,
+sizes:sizes||"One Size",
+image_url:uploaded.url
+}]);
+
+if(error)throw error;
+
+message.textContent="Product successfully saved online!";
+
+document.getElementById("productName").value="";
+document.getElementById("productPrice").value="";
+document.getElementById("productStock").value="";
+document.getElementById("productSizes").value="";
+document.getElementById("productImage").value="";
+
+await loadProducts();
+await loadAdminProducts();
+
+}catch(error){
+console.error(error);
+
+if(uploadedPath){
+await supabaseClient.storage.from(BUCKET).remove([uploadedPath]);
+}
+
+message.textContent="Could not save product: "+error.message;
+}
+}
+
+// ADMIN PRODUCT MANAGEMENT
+
+async function loadAdminProducts(){
+const container=document.getElementById("adminProductList");
+container.textContent="Loading products...";
+
+try{
+const {data,error}=await supabaseClient
+.from("products")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+if(!data||!data.length){
+container.textContent="No online products have been added.";
+return;
+}
+
+container.innerHTML=data.map(product=>`
+<div class="cart-item">
+<div>
+<strong>${escapeHTML(product.name)}</strong>
+<p>$${Number(product.price).toFixed(2)}</p>
+<p>Stock: ${Number(product.stock)}</p>
+</div>
+<button class="primary" onclick="removeProduct('${product.id}')">Delete</button>
+</div>
+`).join("");
+
+}catch(error){
+console.error(error);
+container.textContent="Could not load products: "+error.message;
+}
+}
+
+async function removeProduct(id){
+if(!currentAdmin)return;
+if(!confirm("Are you sure you want to delete this product?"))return;
+
+try{
+const {data,error}=await supabaseClient
+.from("products")
+.select("image_url")
+.eq("id",id)
+.single();
+
+if(error)throw error;
+
+const {error:deleteError}=await supabaseClient
+.from("products")
+.delete()
+.eq("id",id);
+
+if(deleteError)throw deleteError;
+
+if(data.image_url){
+const marker="/storage/v1/object/public/"+BUCKET+"/";
+const position=data.image_url.indexOf(marker);
+
+if(position!==-1){
+const path=data.image_url.substring(position+marker.length);
+await supabaseClient.storage.from(BUCKET).remove([path]);
+}
+}
+
+await loadProducts();
+await loadAdminProducts();
+
+}catch(error){
+alert("Could not delete product: "+error.message);
+}
+}
+
+// MIGRATE OLD LOCAL PRODUCTS
+
+function getOldLocalProducts(){
+return new Promise((resolve,reject)=>{
+const request=indexedDB.open("UltraBlissDatabase",2);
+
+request.onsuccess=()=>{
+const db=request.result;
+
+if(!db.objectStoreNames.contains("products")){
+db.close();
+resolve([]);
+return;
+}
+
+const read=db.transaction("products","readonly")
+.objectStore("products").getAll();
+
+read.onsuccess=()=>{
+db.close();
+resolve(read.result||[]);
+};
+
+read.onerror=()=>{
+db.close();
+reject(read.error);
+};
+};
+
+request.onerror=()=>reject(request.error);
+});
+}
+
+async function migrateOldProducts(){
+if(!currentAdmin)return;
+
+const message=document.getElementById("productMessage");
+
+try{
+const oldProducts=await getOldLocalProducts();
+
+if(!oldProducts.length)return;
+
+const {data:online,error}=await supabaseClient
+.from("products")
+.select("name");
+
+if(error)throw error;
+
+const onlineNames=new Set((online||[]).map(p=>p.name.toLowerCase()));
+let migrated=0;
+
+for(const old of oldProducts){
+if(onlineNames.has(String(old.name).toLowerCase()))continue;
+if(!old.image)continue;
+
+let blob;
+
+if(old.image.startsWith("data:")){
+const response=await fetch(old.image);
+blob=await response.blob();
+}else{
+continue;
+}
+
+const uploaded=await uploadProductImage(blob);
+
+const {error:insertError}=await supabaseClient
+.from("products")
+.insert([{
+name:old.name,
+price:Number(old.price),
+stock:Number(old.stock)||0,
+sizes:old.sizes||"One Size",
+image_url:uploaded.url
+}]);
+
+if(insertError){
+await supabaseClient.storage.from(BUCKET).remove([uploaded.path]);
+throw insertError;
+}
+
+onlineNames.add(String(old.name).toLowerCase());
+migrated++;
+}
+
+if(migrated){
+message.textContent=migrated+" previous product(s) copied online.";
+await loadProducts();
+}
+
+}catch(error){
+console.error("Product migration:",error);
+message.textContent="Automatic transfer of old products was not completed: "+error.message;
+}
+}
+
+// SHOPPING CART
+
+function addToCart(id){
+const product=products.find(p=>p.id===id);
+if(!product)return;
+
+const size=document.getElementById("size-"+id).value;
+const quantity=Number(document.getElementById("quantity-"+id).value);
+
+if(!Number.isInteger(quantity)||quantity<1||quantity>Number(product.stock)){
+alert("Please select a valid quantity within available stock.");
+return;
+}
+
+const existing=cart.find(item=>item.id===id&&item.size===size);
+
+if(existing){
+if(existing.quantity+quantity>Number(product.stock)){
+alert("There is not enough stock for that quantity.");
+return;
+}
+existing.quantity+=quantity;
+}else{
+cart.push({
+id:product.id,
+name:product.name,
+price:Number(product.price),
+size,
+quantity
+});
+}
+
+renderCart();
+alert("Product added to your cart!");
+}
+
+function renderCart(){
+const container=document.getElementById("cartItems");
+
+document.getElementById("cartCount").textContent=
+cart.reduce((sum,item)=>sum+item.quantity,0);
+
+if(!cart.length){
+container.textContent="Your cart is empty.";
+document.getElementById("cartTotal").textContent="Total: $0.00";
+return;
+}
+
+container.innerHTML=cart.map((item,index)=>`
+<div class="cart-item">
+<div>
+<strong>${escapeHTML(item.name)}</strong>
+<p class="small">Size: ${escapeHTML(item.size)}</p>
+<p>Quantity: ${item.quantity}</p>
+<p>$${(item.price*item.quantity).toFixed(2)}</p>
+</div>
+<button class="primary" onclick="removeFromCart(${index})">Remove</button>
+</div>
+`).join("");
+
+const total=cart.reduce((sum,item)=>sum+item.price*item.quantity,0);
+document.getElementById("cartTotal").textContent="Total: $"+total.toFixed(2);
+}
+
+function removeFromCart(index){
+cart.splice(index,1);
+renderCart();
+}
+
+function clearCart(){
+cart=[];
+renderCart();
+}
+
+function checkoutWhatsApp(){
+if(!cart.length){
+alert("Your cart is empty.");
+return;
+}
+
+const total=cart.reduce((sum,item)=>sum+item.price*item.quantity,0);
+let message="Hello Ultra Bliss! I would like to place this order:\n\n";
+
+cart.forEach(item=>{
+message+=`${item.name} | Size: ${item.size} | Quantity: ${item.quantity} | $${(item.price*item.quantity).toFixed(2)}\n`;
+});
+
+message+=`\nTOTAL: $${total.toFixed(2)}\n\nPlease assist me with my order.`;
+
+window.open(
+"https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),
+"_blank"
+);
+}
+
+// CUSTOMER REGISTRATION
+
+async function registerCustomer(){
+const name=document.getElementById("customerName").value.trim();
+const phone=document.getElementById("customerPhone").value.trim();
+const email=document.getElementById("customerEmail").value.trim();
+const message=document.getElementById("registerMessage");
+
+if(!name||!phone){
+message.textContent="Please enter your name and phone number.";
+return;
+}
+
+try{
+message.textContent="Registering...";
+
+const {error}=await supabaseClient
+.from("customers")
+.insert([{name,phone,email:email||null}]);
+
+if(error)throw error;
+
+message.textContent="Registration successful! Welcome to Ultra Bliss.";
+
+document.getElementById("customerName").value="";
+document.getElementById("customerPhone").value="";
+document.getElementById("customerEmail").value="";
+
+}catch(error){
+console.error(error);
+message.textContent="Registration failed: "+error.message;
+}
+}
+
+// ADMIN LOGIN
+
+async function adminLogin(){
+const email=document.getElementById("adminEmail").value.trim();
+const password=document.getElementById("adminPassword").value;
+const message=document.getElementById("loginMessage");
+
+if(!email||!password){
+message.textContent="Enter your administrator email and password.";
+return;
+}
+
+try{
+message.textContent="Signing in...";
+
+const {data,error}=await supabaseClient.auth.signInWithPassword({
+email,password
+});
+
+if(error)throw error;
+
+if(data.user.id!==ADMIN_UID){
+await supabaseClient.auth.signOut();
+message.textContent="This account is not authorised as the administrator.";
+return;
+}
+
+currentAdmin=data.user;
+
+document.getElementById("adminPassword").value="";
+showSection("adminDashboard");
+showAdminTab("addProduct");
+
+await migrateOldProducts();
+
+}catch(error){
+console.error(error);
+message.textContent="Login failed: "+error.message;
+}
+}
+
+async function adminLogout(){
+await supabaseClient.auth.signOut();
+currentAdmin=null;
+showSection("shop");
+alert("You have been logged out.");
+}
+
+// CUSTOMER MANAGEMENT
+
+async function addCustomerManually(){
+if(!currentAdmin)return;
+
+const name=document.getElementById("manualCustomerName").value.trim();
+const phone=document.getElementById("manualCustomerPhone").value.trim();
+const email=document.getElementById("manualCustomerEmail").value.trim();
+
+if(!name||!phone){
+alert("Enter the customer's name and phone number.");
+return;
+}
+
+try{
+const {error}=await supabaseClient
+.from("customers")
+.insert([{name,phone,email:email||null}]);
+
+if(error)throw error;
+
+document.getElementById("manualCustomerName").value="";
+document.getElementById("manualCustomerPhone").value="";
+document.getElementById("manualCustomerEmail").value="";
+
+alert("Customer added successfully.");
+loadCustomers();
+
+}catch(error){
+alert("Could not add customer: "+error.message);
+}
+}
+
+async function loadCustomers(){
+if(!currentAdmin)return;
+
+const container=document.getElementById("customerList");
+const search=document.getElementById("customerSearch").value.toLowerCase();
+
+container.textContent="Loading customers...";
+
+try{
+const {data,error}=await supabaseClient
+.from("customers")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+const filtered=(data||[]).filter(customer=>
+String(customer.name||"").toLowerCase().includes(search)||
+String(customer.phone||"").toLowerCase().includes(search)
+);
+
+if(!filtered.length){
+container.textContent="No customers found.";
+return;
+}
+
+container.innerHTML=filtered.map(customer=>`
+<div class="cart-item">
+<div>
+<strong>${escapeHTML(customer.name)}</strong>
+<p>${escapeHTML(customer.phone)}</p>
+<p class="small">${escapeHTML(customer.email||"")}</p>
+</div>
+<button class="primary" onclick="deleteCustomer('${customer.id}')">Delete</button>
+</div>
+`).join("");
+
+}catch(error){
+container.textContent="Could not load customers: "+error.message;
+}
+}
+
+async function deleteCustomer(id){
+if(!currentAdmin)return;
+if(!confirm("Delete this customer record?"))return;
+
+try{
+const {error}=await supabaseClient
+.from("customers")
+.delete()
+.eq("id",id);
+
+if(error)throw error;
+await loadCustomers();
+
+}catch(error){
+alert("Could not delete customer: "+error.message);
+}
+}
+
+async function pickPhoneContact(){
+if(!navigator.contacts||!navigator.contacts.select){
+alert("Your browser does not support contact selection. Please enter the customer manually.");
+return;
+}
+
+try{
+const contacts=await navigator.contacts.select(
+["name","tel","email"],
+{multiple:false}
+);
+
+if(!contacts.length)return;
+
+document.getElementById("manualCustomerName").value=contacts[0].name?.[0]||"";
+document.getElementById("manualCustomerPhone").value=contacts[0].tel?.[0]||"";
+document.getElementById("manualCustomerEmail").value=contacts[0].email?.[0]||"";
+
+}catch(error){
+alert("Contact selection was cancelled or is unavailable.");
+}
+}
+
+// CUSTOMER QR CODE
+
+function getJoinLink(){
+return window.location.origin+window.location.pathname+"?join=1";
+}
+
+function generateQR(){
+const container=document.getElementById("qrcode");
+const link=getJoinLink();
+container.innerHTML="";
+
+if(typeof QRCode==="undefined"){
+container.textContent="QR code library could not load.";
+return;
+}
+
+new QRCode(container,{
+text:link,
+width:200,
+height:200
+});
+
+document.getElementById("joinLinkText").textContent=link;
+}
+
+async function copyJoinLink(){
+const link=getJoinLink();
+
+try{
+await navigator.clipboard.writeText(link);
+alert("Registration link copied.");
+}catch(error){
+prompt("Copy this registration link:",link);
+}
+}
+
+// START WEBSITE
+
+async function startWebsite(){
+await loadProducts();
+renderCart();
+
+if(new URLSearchParams(window.location.search).get("join")==="1"){
+showSection("register");
+}else{
+showSection("shop");
+}
+
+try{
+const {data,error}=await supabaseClient.auth.getUser();
+
+if(!error&&data.user&&data.user.id===ADMIN_UID){
+currentAdmin=data.user;
+}
+}catch(error){
+console.log("No administrator session found.");
+}
+}
+
+startWebsite();
+</script>
+</body>
+</html>
+
